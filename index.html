@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriRent</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gd:#1a4a1a;--gm:#2d6e2d;--gl:#4fac4f;--gp:#e8f5e8;
+  --am:#e07a1e;--al:#f0a050;
+  --cream:#faf8f2;--white:#fff;
+  --td:#1a2410;--tm:#3d5030;--tl:#7a9470;
+  --bd:#d4e6cc;
+  --sh:0 4px 20px rgba(26,74,26,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:#f0f4ed;color:var(--td);min-height:100vh;overflow-x:hidden;}
+
+.screen{display:none;min-height:100vh;animation:fadeIn .4s ease;}
+.screen.active{display:block;}
+#screen-splash.active{display:flex;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* SPLASH */
+#screen-splash{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(170deg,var(--gd) 0%,var(--gm) 100%);
+  position:relative;overflow:hidden;
+}
+.splash-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400&q=80')center/cover;opacity:.15;}
+.splash-overlay{position:absolute;inset:0;background:linear-gradient(170deg,rgba(26,74,26,.92),rgba(45,110,45,.85));}
+.splash-content{position:relative;z-index:2;text-align:center;padding:40px 28px;width:100%;max-width:440px;}
+.logo-icon{font-size:64px;display:block;margin-bottom:10px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+.splash-title{font-family:'Playfair Display',serif;font-size:clamp(52px,12vw,88px);color:#fff;font-weight:900;letter-spacing:-2px;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.3);}
+.splash-title span{color:var(--al);}
+.splash-sub{color:rgba(255,255,255,.75);font-size:16px;margin:10px 0 44px;font-weight:300;}
+.btn{display:block;width:100%;padding:17px;border-radius:14px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;transition:all .25s cubic-bezier(.34,1.56,.64,1);letter-spacing:.2px;}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--gl);color:#fff;box-shadow:0 6px 20px rgba(79,172,79,.45);margin-bottom:12px;}
+.btn-primary:hover{background:#5dc35d;}
+.btn-amber{background:var(--am);color:#fff;box-shadow:0 6px 20px rgba(224,122,30,.4);}
+.btn-amber:hover{background:var(--al);}
+.btn-outline{background:transparent;color:var(--gm);border:2px solid var(--gm);}
+.btn-outline:hover{background:var(--gp);}
+.btn-white{background:#fff;color:var(--gd);box-shadow:0 4px 16px rgba(0,0,0,.1);}
+.btn-sm{padding:10px 18px;font-size:14px;border-radius:10px;width:auto;display:inline-block;}
+
+/* AUTH */
+.auth-header{background:linear-gradient(135deg,var(--gd),var(--gm));padding:48px 32px 60px;text-align:center;position:relative;overflow:hidden;}
+.auth-header::after{content:'';position:absolute;bottom:-24px;left:0;right:0;height:48px;background:var(--cream);border-radius:50% 50% 0 0/100% 100% 0 0;}
+.auth-header h1{font-family:'Playfair Display',serif;color:#fff;font-size:30px;}
+.auth-header h1 span{color:var(--al);}
+.auth-header p{color:rgba(255,255,255,.7);margin-top:6px;font-size:14px;}
+.auth-body{padding:36px 28px 40px;max-width:480px;margin:0 auto;background:var(--cream);}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--td);margin-bottom:12px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.social-btn:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-1px);}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bd);}
+.divider span{color:var(--tl);font-size:13px;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--tm);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.form-group input{width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--td);transition:border-color .2s,box-shadow .2s;outline:none;}
+.form-group input:focus{border-color:var(--gl);box-shadow:0 0 0 3px rgba(79,172,79,.15);}
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.role-btn{padding:13px;border-radius:12px;border:2px solid var(--bd);background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--tm);display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;}
+.role-btn.selected{border-color:var(--gm);background:var(--gp);color:var(--gd);}
+
+/* TOPBAR */
+.topbar{background:var(--gd);color:#fff;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2);}
+.topbar-title{font-size:16px;font-weight:600;}
+.topbar-icon{font-size:20px;cursor:pointer;padding:6px;background:none;border:none;color:#fff;}
+
+/* HOME */
+.home-body{padding:18px;max-width:520px;margin:0 auto;}
+.greeting-bar{background:linear-gradient(135deg,var(--gd),var(--gm));border-radius:18px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.greeting-bar::after{content:'🌾';font-size:72px;position:absolute;right:-10px;top:-10px;opacity:.15;}
+.greeting-bar h2{color:#fff;font-family:'Playfair Display',serif;font-size:22px;}
+.greeting-bar p{color:rgba(255,255,255,.75);font-size:13px;margin-top:4px;}
+.greeting-loc{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:20px;font-size:12px;color:rgba(255,255,255,.9);margin-top:10px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+.search-box{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:12px 15px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.search-box input{border:none;outline:none;font-size:15px;font-family:'DM Sans',sans-serif;flex:1;color:var(--td);}
+.search-box input::placeholder{color:var(--tl);}
+.cat-scroll{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;}
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-chip{padding:8px 16px;border-radius:24px;border:1.5px solid var(--bd);background:#fff;font-size:13px;font-weight:600;color:var(--tm);cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;}
+.cat-chip.active{background:var(--gm);color:#fff;border-color:var(--gm);box-shadow:0 4px 12px rgba(58,138,58,.3);}
+.section-label{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--td);margin-bottom:14px;}
+.v-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.v-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);border:1px solid var(--bd);}
+.v-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 36px rgba(26,74,26,.18);}
+.v-card.wide{grid-column:1/-1;display:grid;grid-template-columns:150px 1fr;}
+.v-img{width:100%;height:125px;object-fit:cover;}
+.v-card.wide .v-img{width:150px;height:125px;}
+.v-info{padding:11px;}
+.v-name{font-size:13px;font-weight:700;color:var(--td);margin-bottom:3px;}
+.v-price{font-size:14px;font-weight:700;color:var(--gm);}
+.v-price span{font-size:11px;color:var(--tl);font-weight:400;}
+.v-stars{font-size:11px;color:var(--am);margin-top:2px;}
+
+/* DETAIL */
+.detail-hero{position:relative;}
+.detail-hero img{width:100%;height:250px;object-fit:cover;}
+.detail-back{position:absolute;top:14px;left:14px;width:38px;height:38px;background:rgba(255,255,255,.9);border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 10px rgba(0,0,0,.15);backdrop-filter:blur(4px);transition:all .2s;}
+.detail-body{padding:20px 18px;max-width:520px;margin:0 auto;}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.detail-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;}
+.detail-price{font-size:20px;font-weight:700;color:var(--gm);}
+.detail-price small{font-size:12px;color:var(--tl);font-weight:400;}
+.d-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.meta-chip{display:flex;align-items:center;gap:5px;background:var(--gp);padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600;color:var(--gd);}
+.detail-desc{color:var(--tm);font-size:14px;line-height:1.7;margin-bottom:20px;}
+.owner-card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.owner-av{width:46px;height:46px;border-radius:50%;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:20px;}
+
+/* BOOKING */
+.booking-body{padding:18px;max-width:520px;margin:0 auto;}
+.bk-card{background:#fff;border-radius:16px;padding:18px;border:1px solid var(--bd);box-shadow:var(--sh);margin-bottom:14px;}
+.bk-card h3{font-size:16px;font-weight:700;margin-bottom:14px;color:var(--td);}
+.d-input{width:100%;padding:13px;border:1.5px solid var(--bd);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--td);outline:none;}
+.d-input:focus{border-color:var(--gl);box-shadow:0 0 0 3px rgba(79,172,79,.15);}
+.hrs-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.hrs-ctrl{display:flex;align-items:center;gap:10px;}
+.hrs-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.hrs-btn.minus{background:var(--gp);color:var(--gd);}
+.hrs-btn.plus{background:var(--gm);color:#fff;}
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--bd);margin-top:14px;}
+.cost-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gm);}
+
+/* PAYMENT */
+.payment-body{padding:18px;max-width:520px;margin:0 auto;}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.pay-m{padding:13px;border-radius:12px;border:2px solid var(--bd);background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--tm);display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;}
+.pay-m.selected{border-color:var(--gm);background:var(--gp);color:var(--gd);}
+.sum-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px;}
+.sum-row:last-child{border:none;font-weight:700;font-size:15px;}
+
+/* CONFIRM */
+.confirm-body{padding:24px 20px;max-width:520px;margin:0 auto;text-align:center;}
+.conf-icon{font-size:80px;margin-bottom:14px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.conf-title{font-family:'Playfair Display',serif;font-size:28px;color:var(--gd);margin-bottom:6px;}
+.conf-sub{color:var(--tl);font-size:14px;margin-bottom:24px;}
+.conf-card{background:#fff;border-radius:16px;padding:18px;border:1px solid var(--bd);box-shadow:var(--sh);text-align:left;margin-bottom:20px;}
+.conf-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px;}
+.conf-row:last-child{border:none;}
+.bid{background:var(--gp);padding:3px 9px;border-radius:7px;font-weight:700;font-size:12px;color:var(--gd);font-family:monospace;}
+
+/* BOOKINGS / PROFILE */
+.bookings-body{padding:18px;max-width:520px;margin:0 auto;}
+.prof-card{background:linear-gradient(135deg,var(--gd),var(--gm));border-radius:18px;padding:24px;text-align:center;color:#fff;margin-bottom:16px;}
+.prof-av{font-size:50px;margin-bottom:8px;}
+.prof-card h2{font-family:'Playfair Display',serif;font-size:22px;}
+.prof-card p{opacity:.75;font-size:13px;}
+.tab-row{display:flex;background:#fff;border-radius:12px;padding:3px;gap:3px;margin-bottom:16px;border:1px solid var(--bd);}
+.tab-btn{flex:1;padding:9px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--tl);background:transparent;transition:all .2s;}
+.tab-btn.active{background:var(--gm);color:#fff;box-shadow:0 4px 12px rgba(58,138,58,.3);}
+.bk-item{background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;border:1px solid var(--bd);margin-bottom:10px;box-shadow:var(--sh);}
+.bk-thumb{width:60px;height:60px;border-radius:10px;object-fit:cover;flex-shrink:0;}
+.bk-info h4{font-weight:700;font-size:14px;margin-bottom:2px;}
+.bk-info p{font-size:12px;color:var(--tl);}
+.bk-meta{text-align:right;}
+.bk-amt{font-weight:700;font-size:15px;color:var(--gd);}
+.bk-date{font-size:11px;color:var(--tl);}
+.pf-btn{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;display:flex;align-items:center;gap:11px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--td);cursor:pointer;margin-bottom:9px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.pf-btn:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-1px);}
+
+/* LOCATION */
+.location-body{padding:18px;max-width:520px;margin:0 auto;}
+.map-ph{background:linear-gradient(135deg,#d4edda,#a8d5b5);border-radius:16px;height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:18px;border:1px solid var(--bd);box-shadow:var(--sh);}
+.map-pin{font-size:48px;animation:pinBounce 1s ease-in-out infinite;}
+@keyframes pinBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.map-lbl{position:absolute;top:50%;left:50%;transform:translate(28px,-58px);background:#fff;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;}
+.loc-opt{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1.5px solid var(--bd);border-radius:12px;margin-bottom:10px;cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.loc-opt.selected{border-color:var(--gm);background:var(--gp);}
+.loc-dot{width:11px;height:11px;border-radius:50%;background:var(--gm);flex-shrink:0;}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);height:64px;padding:0 6px;z-index:200;box-shadow:0 -4px 20px rgba(0,0,0,.08);}
+.bottom-nav.visible{display:flex;align-items:center;justify-content:space-around;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;cursor:pointer;border-radius:12px;transition:all .2s;border:none;background:transparent;}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:10px;font-weight:600;color:var(--tl);}
+.nav-item.active .nav-label{color:var(--gm);}
+.nav-item:hover{background:var(--gp);}
+.has-bn{padding-bottom:76px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--td);color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;z-index:9999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;justify-content:center;}
+.modal-ov.open{display:flex;}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:520px;animation:slideUp .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:38px;height:4px;background:var(--bd);border-radius:4px;margin:0 auto 18px;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="screen-splash" class="screen active">
+  <div class="splash-bg"></div>
+  <div class="splash-overlay"></div>
+  <div class="splash-content">
+    <span class="logo-icon">🚜</span>
+    <h1 class="splash-title">Agri<span>Rent</span></h1>
+    <p class="splash-sub">Book Farming Vehicles — Anytime, Anywhere</p>
+    <button class="btn btn-primary" onclick="goTo('screen-register')">Get Started</button>
+    <button class="btn btn-amber" onclick="goTo('screen-login')">Login</button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="screen-register" class="screen">
+  <div class="auth-header">
+    <h1>Welcome to <span>AgriRent!</span></h1>
+    <p>India's #1 Agricultural Vehicle Marketplace</p>
+  </div>
+  <div class="auth-body">
+    <button class="social-btn" onclick="handleSocialLogin()">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div class="divider"><span>Or sign up with details</span></div>
+    <div class="form-group"><label>Full Name</label><input type="text" placeholder="Enter your full name" id="reg-name"></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 98765 43210" id="reg-phone"></div>
+    <div class="role-row">
+      <button class="role-btn" id="role-farmer" onclick="selectRole('farmer')">👨‍🌾 I'm a Farmer</button>
+      <button class="role-btn" id="role-owner" onclick="selectRole('owner')">🚜 I'm an Owner</button>
+    </div>
+    <button class="btn btn-primary" onclick="handleRegister()">Create Account</button>
+    <p style="text-align:center;margin-top:14px;font-size:14px;color:var(--tl)">Already have an account? <a href="#" onclick="goTo('screen-login');return false;" style="color:var(--gm);font-weight:600;">Login</a></p>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen">
+  <div class="auth-header">
+    <h1>Welcome <span>Back!</span></h1>
+    <p>Login to manage your bookings</p>
+  </div>
+  <div class="auth-body">
+    <button class="social-btn" onclick="handleSocialLogin()">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div class="divider"><span>Or login with phone</span></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 98765 43210" id="login-phone"></div>
+    <div class="form-group"><label>Password</label><input type="password" placeholder="Enter your password" id="login-pass"></div>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="handleLogin()">Login</button>
+    <p style="text-align:center;margin-top:6px;font-size:14px;color:var(--tl)">Don't have an account? <a href="#" onclick="goTo('screen-register');return false;" style="color:var(--gm);font-weight:600;">Sign Up</a></p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="toggleMenu()">☰</button>
+    <span class="topbar-title">🌱 AgriRent</span>
+    <button class="topbar-icon" onclick="showToast('🔔 No new notifications')">🔔</button>
+  </div>
+  <div class="home-body has-bn">
+    <div class="greeting-bar">
+      <h2 id="greeting-name">Good Morning, Ramesh! 👋</h2>
+      <p>Find the right vehicle for your farm today</p>
+      <button class="greeting-loc" onclick="goTo('screen-location')">📍 <span id="greeting-loc">Punjab, India</span> ›</button>
+    </div>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" placeholder="Search tractors, JCBs, harvesters..." oninput="filterVehicles(this.value)">
+    </div>
+    <div class="cat-scroll" id="catScroll"></div>
+    <p class="section-label">Available Vehicles Near You</p>
+    <div class="v-grid" id="vehiclesGrid"></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="screen-detail" class="screen">
+  <div class="detail-hero">
+    <img id="d-img" src="" alt="">
+    <button class="detail-back" onclick="goBack()">←</button>
+  </div>
+  <div class="detail-body has-bn">
+    <div class="detail-header">
+      <div>
+        <div class="detail-title" id="d-name"></div>
+        <div style="font-size:13px;color:var(--am);margin-top:2px;" id="d-stars"></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="detail-price" id="d-price"></div>
+        <div style="font-size:12px;color:var(--gl);font-weight:600;">✓ Available</div>
+      </div>
+    </div>
+    <div class="d-meta" id="d-meta"></div>
+    <p class="detail-desc" id="d-desc"></p>
+    <div class="owner-card">
+      <div class="owner-av">👨‍🌾</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;font-size:15px;" id="d-owner"></div>
+        <div style="color:var(--tl);font-size:12px;">Vehicle Owner · ⭐ 4.9 rating</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showToast('📞 Calling owner...')">Call</button>
+    </div>
+    <button class="btn btn-primary" onclick="goTo('screen-booking')">Book Now 🚜</button>
+  </div>
+</div>
+
+<!-- LOCATION -->
+<div id="screen-location" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="goBack()">←</button>
+    <span class="topbar-title">📍 Location</span>
+    <span></span>
+  </div>
+  <div class="location-body has-bn">
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:18px;">Set Your Location</h2>
+    <div class="map-ph">
+      <div class="map-pin">📍</div>
+      <div class="map-lbl">Your Farm</div>
+    </div>
+    <div class="loc-opt selected" id="loc-cur" onclick="selectLoc('cur')">
+      <div class="loc-dot"></div>
+      <div style="flex:1;"><strong>Use Current Location</strong><br><small style="color:var(--tl);">Using GPS automatically</small></div>
+      <span style="color:var(--tl);">›</span>
+    </div>
+    <div class="loc-opt" id="loc-man" onclick="selectLoc('man')">
+      <div class="loc-dot" style="background:var(--am);"></div>
+      <div style="flex:1;"><input type="text" id="manual-loc" placeholder="Type location manually..." style="border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;width:100%;background:transparent;font-weight:500;"></div>
+      <span style="color:var(--tl);">›</span>
+    </div>
+    <br>
+    <button class="btn btn-primary" onclick="confirmLocation()">Confirm Location</button>
+  </div>
+</div>
+
+<!-- BOOKING -->
+<div id="screen-booking" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="goBack()">←</button>
+    <span class="topbar-title">📅 Book Vehicle</span>
+    <span></span>
+  </div>
+  <div class="booking-body has-bn">
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:18px;">Booking Details</h2>
+    <div class="bk-card">
+      <h3>📅 Select Date</h3>
+      <input type="date" class="d-input" id="booking-date">
+    </div>
+    <div class="bk-card">
+      <h3>⏱ Duration</h3>
+      <div class="hrs-row">
+        <span style="font-size:15px;font-weight:600;">Hours Required</span>
+        <div class="hrs-ctrl">
+          <button class="hrs-btn minus" onclick="changeHours(-1)">−</button>
+          <span style="font-size:17px;font-weight:700;min-width:22px;text-align:center;" id="hrs-val">4</span>
+          <button class="hrs-btn plus" onclick="changeHours(1)">+</button>
+          <span style="color:var(--tl);font-size:13px;">hrs</span>
+        </div>
+      </div>
+    </div>
+    <div class="bk-card">
+      <h3>📍 Delivery Address</h3>
+      <input type="text" class="d-input" placeholder="Enter farm address" id="delivery-loc" value="Village Farm, Punjab">
+    </div>
+    <div class="cost-row">
+      <span style="font-size:16px;font-weight:600;">Total Cost</span>
+      <span class="cost-val" id="total-cost">₹2,000</span>
+    </div>
+    <button class="btn btn-primary" onclick="proceedToPayment()">Proceed to Payment →</button>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div id="screen-payment" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="goBack()">←</button>
+    <span class="topbar-title">💳 Payment</span>
+    <span></span>
+  </div>
+  <div class="payment-body has-bn">
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;margin-bottom:18px;">Secure Payment 🔒</h2>
+    <div class="pay-methods">
+      <button class="pay-m selected" id="pay-upi" onclick="selectPay('upi')">📱 UPI</button>
+      <button class="pay-m" id="pay-card" onclick="selectPay('card')">💳 Card</button>
+    </div>
+    <div id="upi-sec">
+      <div class="bk-card"><h3>UPI ID</h3><input type="text" class="d-input" placeholder="yourname@upi" id="upi-id"></div>
+    </div>
+    <div id="card-sec" style="display:none;">
+      <div class="bk-card">
+        <h3>Card Details</h3>
+        <input type="text" class="d-input" placeholder="Card Number" style="margin-bottom:10px;" id="card-num">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+          <input type="text" class="d-input" placeholder="MM/YY">
+          <input type="text" class="d-input" placeholder="CVV">
+        </div>
+      </div>
+    </div>
+    <div class="bk-card">
+      <h3>Order Summary</h3>
+      <div class="sum-row"><span>Vehicle</span><span id="pay-veh">—</span></div>
+      <div class="sum-row"><span>Duration</span><span id="pay-dur">—</span></div>
+      <div class="sum-row"><span>Rate</span><span id="pay-rate">—</span></div>
+      <div class="sum-row"><span><strong>Total</strong></span><span id="pay-total"><strong>—</strong></span></div>
+    </div>
+    <button class="btn btn-primary" onclick="processPayment()">Pay Now 🔒</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="screen-confirm" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="goTo('screen-home')">✕</button>
+    <span class="topbar-title">✅ Confirmed</span>
+    <span></span>
+  </div>
+  <div class="confirm-body has-bn">
+    <div class="conf-icon">✅</div>
+    <div class="conf-title">Booking Confirmed!</div>
+    <div class="conf-sub">Owner will contact you shortly.</div>
+    <div class="conf-card">
+      <div class="conf-row"><span style="font-size:16px;width:22px;">🎫</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Booking ID</div><span class="bid" id="conf-id">AGR12345</span></div></div>
+      <div class="conf-row"><span style="font-size:16px;width:22px;">🚜</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Vehicle</div><div style="font-weight:600;" id="conf-veh"></div></div></div>
+      <div class="conf-row"><span style="font-size:16px;width:22px;">📅</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Date</div><div style="font-weight:600;" id="conf-date"></div></div></div>
+      <div class="conf-row"><span style="font-size:16px;width:22px;">⏱</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Duration</div><div style="font-weight:600;" id="conf-dur"></div></div></div>
+      <div class="conf-row"><span style="font-size:16px;width:22px;">📍</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Location</div><div style="font-weight:600;" id="conf-loc"></div></div></div>
+      <div class="conf-row"><span style="font-size:16px;width:22px;">💰</span><div><div style="font-size:11px;color:var(--tl);margin-bottom:2px;">Amount Paid</div><div style="font-weight:700;color:var(--gm);font-size:17px;" id="conf-amt"></div></div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="goTo('screen-bookings')">View My Bookings</button>
+    <button class="btn btn-outline" onclick="goTo('screen-home')">Back to Home</button>
+  </div>
+</div>
+
+<!-- MY BOOKINGS -->
+<div id="screen-bookings" class="screen">
+  <div class="topbar">
+    <button class="topbar-icon" onclick="toggleMenu()">☰</button>
+    <span class="topbar-title">📋 My Bookings</span>
+    <button class="topbar-icon" onclick="showToast('🔔 No notifications')">🔔</button>
+  </div>
+  <div class="bookings-body has-bn">
+    <div class="prof-card">
+      <div class="prof-av">👨‍🌾</div>
+      <h2 id="prof-name">Ramesh Kumar</h2>
+      <p id="prof-sub">+91 98765 43210 · Farmer</p>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('upcoming',this)">Upcoming</button>
+      <button class="tab-btn" onclick="switchTab('history',this)">History</button>
+      <button class="tab-btn" onclick="switchTab('earnings',this)">Earnings</button>
+    </div>
+    <div id="bk-list"></div>
+    <button class="pf-btn" onclick="showToast('✏️ Edit profile — coming soon!')"><span>✏️</span> Edit Profile</button>
+    <button class="pf-btn" style="color:var(--am);" onclick="handleLogout()"><span>🚪</span> Logout</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" id="nav-home" onclick="navTo('screen-home','nav-home')">
+    <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" id="nav-search" onclick="navTo('screen-home','nav-search')">
+    <span class="nav-icon">🔍</span><span class="nav-label">Search</span>
+  </button>
+  <button class="nav-item" id="nav-loc" onclick="navTo('screen-location','nav-loc')">
+    <span class="nav-icon">📍</span><span class="nav-label">Location</span>
+  </button>
+  <button class="nav-item" id="nav-bk" onclick="navTo('screen-bookings','nav-bk')">
+    <span class="nav-icon">📋</span><span class="nav-label">Bookings</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MENU MODAL -->
+<div class="modal-ov" id="menuModal" onclick="closeMenuOuter(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div style="font-size:38px;">👨‍🌾</div>
+      <div><div style="font-weight:700;font-size:16px;" id="menu-name">Ramesh Kumar</div><div style="color:var(--tl);font-size:13px;" id="menu-phone">+91 98765 43210</div></div>
+    </div>
+    <button class="pf-btn" onclick="closeMenu();goTo('screen-home')"><span>🏠</span> Home</button>
+    <button class="pf-btn" onclick="closeMenu();goTo('screen-bookings')"><span>📋</span> My Bookings</button>
+    <button class="pf-btn" onclick="closeMenu();goTo('screen-location')"><span>📍</span> Location</button>
+    <button class="pf-btn" onclick="closeMenu();showToast('💬 Support will contact you!')"><span>💬</span> Help & Support</button>
+    <button class="pf-btn" style="color:var(--am);" onclick="closeMenu();handleLogout()"><span>🚪</span> Logout</button>
+  </div>
+</div>
+
+<script>
+// ── SESSION KEY ──
+const SESSION_KEY = 'agrirent_session';
+
+// ── VEHICLES DATA ──
+const vehicles = [
+  {id:1,name:'Mahindra Tractor',price:500,rate:'₹500/hr',cat:'Tractors',stars:'⭐⭐⭐⭐',img:'https://images.unsplash.com/photo-1589923188900-85dae523342b?w=600&q=80',owner:'Suresh Patel',desc:'Powerful 45HP Mahindra tractor ideal for plowing, sowing, and all field operations. Comes with trained operator. Fuel included.',specs:['45 HP','Fuel Included','Operator Included']},
+  {id:2,name:'JCB Backhoe',price:800,rate:'₹800/hr',cat:'JCBs',stars:'⭐⭐⭐',img:'https://images.unsplash.com/photo-1581092162384-8987c1d64718?w=600&q=80',owner:'Vijay Singh',desc:'Heavy duty JCB backhoe loader perfect for land leveling, irrigation channel digging, and construction work on farms.',specs:['Excavation','Land Leveling','Diesel Engine']},
+  {id:3,name:'Combine Harvester',price:1200,rate:'₹1200/hr',cat:'Harvesters',stars:'⭐⭐⭐⭐',img:'https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=600&q=80',owner:'Ravi Sharma',desc:'Modern combine harvester for wheat, rice, and other grain crops. GPS-guided, high efficiency. Includes 2 operators.',specs:['GPS Guided','Wheat & Rice','2 Operators']},
+  {id:4,name:'Borewell Machine',price:2000,rate:'₹2000/hr',cat:'Borewell',stars:'⭐⭐⭐⭐⭐',img:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80',owner:'Ankit Gupta',desc:'Deep borewell drilling machine with 6–12 inch casing capability. Drilling depth up to 500 feet. All equipment included.',specs:['500ft Depth','6–12 inch','All Inclusive']},
+  {id:5,name:'Rotavator',price:350,rate:'₹350/hr',cat:'Tractors',stars:'⭐⭐⭐⭐',img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80',owner:'Pradeep Kumar',desc:'Heavy duty rotavator for soil preparation, seedbed preparation, and weed control. Tractor mounted, covers 6ft width per pass.',specs:['6ft Width','Soil Prep','Tractor Mounted']},
+  {id:6,name:'Mini Excavator',price:1000,rate:'₹1000/hr',cat:'JCBs',stars:'⭐⭐⭐',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&q=80',owner:'Deepak Yadav',desc:'Compact mini excavator perfect for small to medium excavation, pond digging, and pipeline laying in agricultural land.',specs:['Compact Size','Pond Digging','Pipeline Work']},
+];
+const CATS = ['All','Tractors','JCBs','Harvesters','Borewell'];
+
+// ── STATE ──
+let selCat='All', curVehicle=null, bookHours=4, selPay='upi', selRole='', navStack=[], myBookings=[];
+let userData = {name:'Ramesh Kumar',phone:'+91 98765 43210',role:'Farmer',loc:'Punjab, India'};
+
+// ── SESSION: check on load ──
+function checkSession() {
+  try {
+    const s = sessionStorage.getItem(SESSION_KEY);
+    if (s) {
+      const data = JSON.parse(s);
+      userData = data.user || userData;
+      myBookings = data.bookings || [];
+      applyUser();
+      initHome();
+      showMainApp();
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+function saveSession() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({user: userData, bookings: myBookings}));
+  } catch(e){}
+}
+
+function clearSession() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+}
+
+function showMainApp() {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-home').classList.add('active');
+  document.getElementById('bottomNav').classList.add('visible');
+  navStack = [];
+}
+
+function applyUser() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+  const first = userData.name.split(' ')[0];
+  document.getElementById('greeting-name').textContent = `${greet}, ${first}! 👋`;
+  document.getElementById('greeting-loc').textContent = userData.loc || 'Punjab, India';
+  document.getElementById('prof-name').textContent = userData.name;
+  document.getElementById('prof-sub').textContent = userData.phone + ' · ' + (userData.role||'Farmer');
+  document.getElementById('menu-name').textContent = userData.name;
+  document.getElementById('menu-phone').textContent = userData.phone;
+}
+
+// ── NAVIGATION ──
+function goTo(id) {
+  const curr = document.querySelector('.screen.active');
+  if (curr) navStack.push(curr.id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const mainScreens = ['screen-home','screen-bookings','screen-location','screen-detail','screen-booking','screen-payment','screen-confirm'];
+  document.getElementById('bottomNav').classList.toggle('visible', mainScreens.includes(id));
+  window.scrollTo(0,0);
+  updateNavBar(id);
+}
+
+function goBack() {
+  if (navStack.length) {
+    const prev = navStack.pop();
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(prev).classList.add('active');
+    window.scrollTo(0,0);
+  } else goTo('screen-home');
+}
+
+function navTo(id, navId) {
+  navStack = [];
+  goTo(id);
+}
+
+function updateNavBar(id) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const map={'screen-home':'nav-home','screen-location':'nav-loc','screen-bookings':'nav-bk'};
+  if(map[id]) document.getElementById(map[id])?.classList.add('active');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ── HOME RENDER ──
+function renderCats() {
+  document.getElementById('catScroll').innerHTML = CATS.map(c=>`<button class="cat-chip ${c===selCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){ selCat=c; renderCats(); renderVehicles(); }
+function renderVehicles(filter='') {
+  let list = vehicles.filter(v=>selCat==='All'||v.cat===selCat);
+  if(filter) list = list.filter(v=>v.name.toLowerCase().includes(filter.toLowerCase()));
+  const g = document.getElementById('vehiclesGrid');
+  if(!list.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--tl);">🌾 No vehicles found</div>';return;}
+  g.innerHTML = list.map((v,i)=>`
+    <div class="v-card ${i===2&&list.length===3?'wide':''}" onclick="openVehicle(${v.id})">
+      <img class="v-img" src="${v.img}" alt="${v.name}" loading="lazy">
+      <div class="v-info">
+        <div class="v-name">${v.name}</div>
+        <div class="v-price">${v.rate}</div>
+        <div class="v-stars">${v.stars}</div>
+      </div>
+    </div>`).join('');
+}
+function filterVehicles(val){ renderVehicles(val); }
+
+function initHome() {
+  renderCats(); renderVehicles(); renderBookings();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('booking-date').min = today;
+  document.getElementById('booking-date').value = today;
+  if(curVehicle) updateCost();
+}
+
+// ── DETAIL ──
+function openVehicle(id) {
+  curVehicle = vehicles.find(v=>v.id===id);
+  if(!curVehicle) return;
+  document.getElementById('d-img').src = curVehicle.img;
+  document.getElementById('d-name').textContent = curVehicle.name;
+  document.getElementById('d-stars').textContent = curVehicle.stars + ' (124 reviews)';
+  document.getElementById('d-price').innerHTML = curVehicle.rate + '<small>/hr</small>';
+  document.getElementById('d-owner').textContent = curVehicle.owner;
+  document.getElementById('d-desc').textContent = curVehicle.desc;
+  document.getElementById('d-meta').innerHTML = curVehicle.specs.map(s=>`<div class="meta-chip">✓ ${s}</div>`).join('');
+  updateCost();
+  goTo('screen-detail');
+}
+
+// ── BOOKING ──
+function changeHours(d){ bookHours=Math.max(1,Math.min(24,bookHours+d)); document.getElementById('hrs-val').textContent=bookHours; updateCost(); }
+function updateCost(){ if(curVehicle){ const t=curVehicle.price*bookHours; document.getElementById('total-cost').textContent='₹'+t.toLocaleString('en-IN'); } }
+
+function proceedToPayment() {
+  if(!document.getElementById('booking-date').value){showToast('⚠️ Select a date first');return;}
+  if(!document.getElementById('delivery-loc').value){showToast('⚠️ Enter delivery address');return;}
+  const total = curVehicle.price * bookHours;
+  document.getElementById('pay-veh').textContent = curVehicle.name;
+  document.getElementById('pay-dur').textContent = bookHours + ' Hours';
+  document.getElementById('pay-rate').textContent = curVehicle.rate;
+  document.getElementById('pay-total').innerHTML = `<strong>₹${total.toLocaleString('en-IN')}</strong>`;
+  goTo('screen-payment');
+}
+
+// ── PAYMENT ──
+function selectPay(m){
+  selPay=m;
+  document.getElementById('pay-upi').classList.toggle('selected',m==='upi');
+  document.getElementById('pay-card').classList.toggle('selected',m==='card');
+  document.getElementById('upi-sec').style.display=m==='upi'?'block':'none';
+  document.getElementById('card-sec').style.display=m==='card'?'block':'none';
+}
+
+function processPayment() {
+  if(selPay==='upi'&&!document.getElementById('upi-id').value){showToast('⚠️ Enter UPI ID');return;}
+  if(selPay==='card'&&!document.getElementById('card-num').value){showToast('⚠️ Enter card number');return;}
+  showToast('⏳ Processing...');
+  setTimeout(()=>{
+    const total=curVehicle.price*bookHours;
+    const date=document.getElementById('booking-date').value;
+    const loc=document.getElementById('delivery-loc').value;
+    const bid='AGR'+Math.floor(10000+Math.random()*90000);
+    const fmt=date?new Date(date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+    myBookings.unshift({id:bid,vehicle:curVehicle.name,img:curVehicle.img,date:fmt,hours:bookHours,amount:total,loc});
+    saveSession();
+    document.getElementById('conf-id').textContent=bid;
+    document.getElementById('conf-veh').textContent=curVehicle.name;
+    document.getElementById('conf-date').textContent=fmt;
+    document.getElementById('conf-dur').textContent=bookHours+' Hours';
+    document.getElementById('conf-loc').textContent=loc;
+    document.getElementById('conf-amt').textContent='₹'+total.toLocaleString('en-IN');
+    goTo('screen-confirm');
+  },1500);
+}
+
+// ── BOOKINGS LIST ──
+function renderBookings(tab='upcoming'){
+  const el=document.getElementById('bk-list');
+  const list=myBookings.length?myBookings:[{id:'AGR12345',vehicle:'Mahindra Tractor',img:vehicles[0].img,date:'25 Dec 2023',hours:4,amount:2000,loc:'Village Farm'}];
+  if(tab==='earnings'){
+    const tot=list.reduce((a,b)=>a+b.amount,0);
+    el.innerHTML=`<div class="bk-card" style="text-align:center;padding:30px;"><div style="font-size:48px;margin-bottom:10px;">💰</div><div style="font-family:'Playfair Display',serif;font-size:32px;color:var(--gm);">₹${tot.toLocaleString('en-IN')}</div><div style="color:var(--tl);margin-top:4px;">Total · ${list.length} Booking${list.length!==1?'s':''}</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(b=>`
+    <div class="bk-item">
+      <img class="bk-thumb" src="${b.img}" alt="${b.vehicle}">
+      <div class="bk-info" style="flex:1;">
+        <h4>${b.vehicle}</h4>
+        <p>${b.hours} hrs · ${b.loc}</p>
+        <span style="font-size:11px;background:var(--gp);color:var(--gd);padding:2px 8px;border-radius:6px;font-weight:600;">${tab==='history'?'Completed':'Upcoming'}</span>
+      </div>
+      <div class="bk-meta"><div class="bk-amt">₹${b.amount.toLocaleString('en-IN')}</div><div class="bk-date">${b.date}</div></div>
+    </div>`).join('');
+}
+function switchTab(tab,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderBookings(tab);}
+
+// ── AUTH ──
+function selectRole(r){
+  selRole=r;
+  document.getElementById('role-farmer').classList.toggle('selected',r==='farmer');
+  document.getElementById('role-owner').classList.toggle('selected',r==='owner');
+}
+
+function handleRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const phone=document.getElementById('reg-phone').value.trim();
+  if(!name){showToast('⚠️ Enter your name');return;}
+  if(!phone){showToast('⚠️ Enter phone number');return;}
+  if(!selRole){showToast('⚠️ Select your role');return;}
+  userData={name,phone,role:selRole==='farmer'?'Farmer':'Vehicle Owner',loc:'Punjab, India'};
+  applyUser();
+  saveSession();
+  showToast('✅ Account created!');
+  setTimeout(()=>{initHome();showMainApp();},700);
+}
+
+function handleLogin(){
+  const phone=document.getElementById('login-phone').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  if(!phone){showToast('⚠️ Enter phone number');return;}
+  if(!pass){showToast('⚠️ Enter password');return;}
+  userData={name:'Ramesh Kumar',phone,role:'Farmer',loc:'Punjab, India'};
+  applyUser();
+  saveSession();
+  showToast('✅ Login successful!');
+  setTimeout(()=>{initHome();showMainApp();},700);
+}
+
+function handleSocialLogin(){
+  showToast('🔄 Connecting with Google...');
+  userData={name:'Ramesh Kumar',phone:'+91 98765 43210',role:'Farmer',loc:'Punjab, India'};
+  applyUser();
+  saveSession();
+  setTimeout(()=>{initHome();showMainApp();},900);
+}
+
+function handleLogout(){
+  clearSession();
+  myBookings=[];
+  document.getElementById('bottomNav').classList.remove('visible');
+  showToast('👋 Logged out!');
+  setTimeout(()=>goTo('screen-splash'),700);
+}
+
+// ── LOCATION ──
+function selectLoc(t){
+  document.getElementById('loc-cur').classList.toggle('selected',t==='cur');
+  document.getElementById('loc-man').classList.toggle('selected',t==='man');
+}
+function confirmLocation(){
+  const manual=document.getElementById('manual-loc').value.trim();
+  if(manual){userData.loc=manual;document.getElementById('greeting-loc').textContent=manual;}
+  saveSession();
+  showToast('📍 Location saved!');
+  setTimeout(goBack,600);
+}
+
+// ── MENU ──
+function toggleMenu(){document.getElementById('menuModal').classList.add('open');}
+function closeMenu(){document.getElementById('menuModal').classList.remove('open');}
+function closeMenuOuter(e){if(e.target===document.getElementById('menuModal'))closeMenu();}
+
+// ── START ──
+if (!checkSession()) {
+  // Show splash (already active by default)
+}
+</script>
+</body>
+</html>
